@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Little Letter — For KC</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background: #fde8f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Dancing Script', cursive;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Falling cherry blossoms */
+  .petal {
+    position: fixed;
+    top: -30px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50% 0 50% 0;
+    background: radial-gradient(circle at 30% 40%, #fff0f5, #f8a7c0);
+    opacity: 0.85;
+    animation: fall linear infinite;
+    pointer-events: none;
+    z-index: 0;
+    filter: drop-shadow(0 1px 2px rgba(220,100,140,0.2));
+  }
+  .petal::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    border-radius: 50% 0 50% 0;
+    background: inherit;
+    transform: rotate(90deg);
+    opacity: 0.7;
+  }
+
+  @keyframes fall {
+    0%   { transform: translateY(-30px) rotate(0deg) translateX(0); opacity: 0; }
+    10%  { opacity: 0.9; }
+    90%  { opacity: 0.7; }
+    100% { transform: translateY(110vh) rotate(720deg) translateX(60px); opacity: 0; }
+  }
+
+  /* ENVELOPE SCENE */
+  #envelope-scene {
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    transition: opacity 0.5s;
+  }
+
+  .title-top {
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  .title-top h1 {
+    font-family: 'Dancing Script', cursive;
+    font-size: 2.4rem;
+    color: #b5305a;
+    letter-spacing: 1px;
+    text-shadow: 0 2px 8px rgba(180,50,90,0.12);
+  }
+  .title-top p {
+    font-family: 'Crimson Pro', serif;
+    font-style: italic;
+    font-size: 1rem;
+    color: #c06080;
+    margin-top: 4px;
+  }
+
+  .envelope-wrap {
+    width: 280px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .envelope {
+    width: 280px;
+    height: 190px;
+    position: relative;
+    filter: drop-shadow(0 8px 24px rgba(180,80,120,0.18));
+  }
+
+  .env-body {
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 100%; height: 160px;
+    background: linear-gradient(160deg, #f5e6e8 0%, #eedde0 100%);
+    border-radius: 4px 4px 12px 12px;
+    border: 1.5px solid #dbbcc6;
+  }
+
+  /* V-shaped flap */
+  .env-flap {
+    position: absolute;
+    top: 30px; left: 0;
+    width: 100%;
+    height: 110px;
+    overflow: hidden;
+    transform-origin: top center;
+    transition: transform 0.7s cubic-bezier(.4,0,.2,1);
+    z-index: 3;
+  }
+  .env-flap-inner {
+    width: 0;
+    height: 0;
+    border-left: 140px solid transparent;
+    border-right: 140px solid transparent;
+    border-top: 110px solid #e8cfd5;
+    position: absolute;
+    top: 0; left: 0;
+    filter: drop-shadow(0 2px 4px rgba(180,80,120,0.1));
+  }
+  .env-flap-inner::after {
+    content: '';
+    position: absolute;
+    top: -110px; left: -140px;
+    width: 280px; height: 110px;
+    background: linear-gradient(180deg, #f0d4dc 0%, #e8cfd5 100%);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+
+  .env-seal {
+    position: absolute;
+    top: 70px; left: 50%;
+    transform: translateX(-50%);
+    width: 52px; height: 52px;
+    background: radial-gradient(circle at 40% 35%, #d4647a, #9b2040);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    box-shadow: 0 4px 12px rgba(130,20,50,0.3), inset 0 1px 2px rgba(255,200,200,0.3);
+    z-index: 4;
+    transition: transform 0.4s;
+  }
+
+  .env-label {
+    position: absolute;
+    bottom: 28px; left: 0; right: 0;
+    text-align: center;
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.15rem;
+    color: #9b5070;
+    letter-spacing: 1px;
+  }
+
+  .env-left {
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 0; height: 0;
+    border-bottom: 80px solid #ddbbc8;
+    border-right: 140px solid transparent;
+    border-radius: 0 0 0 12px;
+    z-index: 2;
+  }
+  .env-right {
+    position: absolute;
+    bottom: 0; right: 0;
+    width: 0; height: 0;
+    border-bottom: 80px solid #d4afc0;
+    border-left: 140px solid transparent;
+    border-radius: 0 0 12px 0;
+    z-index: 2;
+  }
+
+  .tap-hint {
+    margin-top: 20px;
+    font-family: 'Crimson Pro', serif;
+    font-style: italic;
+    color: #c06080;
+    font-size: 1rem;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:0.6} 50%{opacity:1} }
+
+  /* flap open animation */
+  .envelope.open .env-flap {
+    transform: rotateX(180deg);
+  }
+  .envelope.open .env-seal {
+    transform: translateX(-50%) scale(0) rotate(180deg);
+    opacity: 0;
+  }
+
+  /* ===================== LETTER ===================== */
+  #letter-scene {
+    display: none;
+    position: relative;
+    z-index: 10;
+    width: min(92vw, 480px);
+    max-height: 92vh;
+    overflow-y: auto;
+    animation: letterRise 0.8s cubic-bezier(.2,.8,.4,1) both;
+  }
+  @keyframes letterRise {
+    from { opacity: 0; transform: translateY(60px) scale(0.92); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* Scrollbar */
+  #letter-scene::-webkit-scrollbar { width: 4px; }
+  #letter-scene::-webkit-scrollbar-track { background: transparent; }
+  #letter-scene::-webkit-scrollbar-thumb { background: #e8a0bb; border-radius: 4px; }
+
+  .letter-header {
+    text-align: center;
+    margin-bottom: 12px;
+  }
+  .letter-header h1 {
+    font-family: 'Dancing Script', cursive;
+    font-size: 2.2rem;
+    color: #b5305a;
+    letter-spacing: 1px;
+    text-shadow: 0 2px 8px rgba(180,50,90,0.12);
+  }
+  .letter-header p {
+    font-family: 'Crimson Pro', serif;
+    font-style: italic;
+    font-size: 0.95rem;
+    color: #c06080;
+  }
+
+  .letter-paper {
+    background: linear-gradient(170deg, #fffaf8 0%, #fff4f8 100%);
+    border-radius: 4px 4px 8px 8px;
+    padding: 32px 30px 36px;
+    position: relative;
+    box-shadow:
+      0 2px 6px rgba(180,80,120,0.08),
+      0 8px 32px rgba(180,80,120,0.12),
+      inset 0 1px 0 rgba(255,255,255,0.8);
+    border: 1px solid rgba(220,160,180,0.3);
+  }
+
+  /* Cherry blossom cluster top-right */
+  .blossom-deco {
+    position: absolute;
+    top: -18px; right: 18px;
+    font-size: 2.4rem;
+    line-height: 1;
+    filter: drop-shadow(0 2px 4px rgba(220,80,120,0.2));
+    animation: sway 4s ease-in-out infinite;
+  }
+  .blossom-deco-left {
+    position: absolute;
+    top: 20px; left: -10px;
+    font-size: 1.5rem;
+    opacity: 0.6;
+    animation: sway 5s ease-in-out infinite reverse;
+  }
+  @keyframes sway {
+    0%,100%{transform:rotate(-6deg)} 50%{transform:rotate(6deg)}
+  }
+
+  /* Paper lines */
+  .letter-paper::before {
+    content: '';
+    position: absolute;
+    top: 72px; left: 30px; right: 30px; bottom: 36px;
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 30px,
+      rgba(220,180,200,0.18) 30px,
+      rgba(220,180,200,0.18) 31px
+    );
+    pointer-events: none;
+  }
+
+  .greeting {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.55rem;
+    color: #b5305a;
+    margin-bottom: 16px;
+  }
+
+  .letter-body {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.12rem;
+    line-height: 1.85;
+    color: #4a2030;
+    position: relative;
+    z-index: 1;
+    white-space: pre-line;
+  }
+
+  .letter-body .highlight {
+    color: #c0003a;
+    font-size: 1.18rem;
+    font-weight: 700;
+  }
+
+  .signature {
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.3rem;
+    color: #b5305a;
+    text-align: right;
+    margin-top: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+
+  .star-deco {
+    position: absolute;
+    bottom: 24px; left: 22px;
+    font-size: 1.2rem;
+    opacity: 0.5;
+  }
+
+  /* blossom burst overlay during transition */
+  #blossom-burst {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  #blossom-burst.active { opacity: 1; }
+  .burst-petal {
+    position: absolute;
+    font-size: 2.8rem;
+    animation: burstOut 1.2s ease-out forwards;
+    opacity: 0;
+  }
+  @keyframes burstOut {
+    0% { transform: translate(-50%,-50%) scale(0) rotate(0deg); opacity: 1; }
+    60% { opacity: 1; }
+    100% { transform: translate(var(--tx), var(--ty)) scale(1.2) rotate(var(--rot)); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Falling petals background -->
+<div id="petals-container"></div>
+
+<!-- Blossom burst overlay -->
+<div id="blossom-burst"></div>
+
+<!-- ENVELOPE SCENE -->
+<div id="envelope-scene">
+  <div class="title-top">
+    <h1>A Little Letter</h1>
+    <p>because some things need to be said</p>
+  </div>
+
+  <div class="envelope-wrap">
+    <div class="envelope" id="envelope">
+      <div class="env-body"></div>
+      <div class="env-left"></div>
+      <div class="env-right"></div>
+      <div class="env-flap"><div class="env-flap-inner"></div></div>
+      <div class="env-seal">🌸</div>
+      <div class="env-label">For Someone Special</div>
+    </div>
+
+    <div class="tap-hint">✨ tap to open ✨</div>
+  </div>
+</div>
+
+<!-- LETTER SCENE -->
+<div id="letter-scene">
+  <div class="letter-header">
+    <h1>A Little Letter</h1>
+    <p>because some things need to be said</p>
+  </div>
+
+  <div class="letter-paper">
+    <div class="blossom-deco">🌸🌸</div>
+    <div class="blossom-deco-left">🌸</div>
+
+    <div class="greeting">My Dearest, KC</div>
+
+    <div class="letter-body">It'll probably be morning when you see this but look kc <span class="highlight">cherry blossoms yipee!!</span> 🌸
+
+Can I tell you a story?
+
+There was once a girl called KC who was so bright and pretty that even the sun was envious of her. But she didn't realize there was a boy who was kinda shy and bad with words, so he never really knew how to express how much he liked her.
+
+But he liked her sm and missed her every single day that he wrote a little letter to the girl he liked.
+
+Guess who that boy is?
+<span class="highlight">      THE END</span> (cute right)
+
+Yeah you guessed it... that boy is me 🫶
+
+What I wanted to say is that I might not say I miss you like you do everyday but I really do like you a lot — I mean it. I love you so very much from the bottom of my heart, KC. 💗
+
+FYI I'm not talking to any other girls except this cutie (you).
+
+Also, you don't have to go through things alone anymore now. I'll always be with you — even if I mess up sometimes I'll always try my best to know you more. And remember, <span class="highlight">you're the best thing that has ever happened to me, KC.</span>
+
+Hope you have a great Monday and I hope I was able to make your day better. 🌸
+
+I love you, my miss.</div>
+
+    <div class="signature">Forever yours &nbsp;♡</div>
+    <div class="star-deco">✦ ✦ ✦</div>
+  </div>
+</div>
+
+<script>
+// Generate falling petals
+const container = document.getElementById('petals-container');
+for (let i = 0; i < 28; i++) {
+  const p = document.createElement('div');
+  p.className = 'petal';
+  p.style.left = Math.random() * 100 + 'vw';
+  p.style.animationDuration = (6 + Math.random() * 9) + 's';
+  p.style.animationDelay = (Math.random() * 12) + 's';
+  p.style.width = (10 + Math.random() * 10) + 'px';
+  p.style.height = (10 + Math.random() * 10) + 'px';
+  p.style.opacity = 0.5 + Math.random() * 0.5;
+  const hue = 320 + Math.random() * 30;
+  p.style.background = `radial-gradient(circle at 30% 40%, #fff0f5, hsl(${hue},70%,75%))`;
+  container.appendChild(p);
+}
+
+// Envelope click
+const envScene = document.getElementById('envelope-scene');
+const letterScene = document.getElementById('letter-scene');
+const envelope = document.getElementById('envelope');
+const burstEl = document.getElementById('blossom-burst');
+
+envScene.addEventListener('click', () => {
+  envelope.classList.add('open');
+
+  // Blossom burst
+  burstEl.classList.add('active');
+  const blossoms = ['🌸','🌸','🌸','🌸','🌸','🌸','🌸','🌸'];
+  burstEl.innerHTML = '';
+  blossoms.forEach((b, i) => {
+    const el = document.createElement('div');
+    el.className = 'burst-petal';
+    const angle = (i / blossoms.length) * 360;
+    const dist = 120 + Math.random() * 80;
+    const tx = Math.cos(angle * Math.PI / 180) * dist + 'px';
+    const ty = Math.sin(angle * Math.PI / 180) * dist + 'px';
+    el.style.setProperty('--tx', tx);
+    el.style.setProperty('--ty', ty);
+    el.style.setProperty('--rot', (Math.random() * 360) + 'deg');
+    el.style.animationDelay = (i * 0.06) + 's';
+    el.textContent = b;
+    burstEl.appendChild(el);
+  });
+
+  setTimeout(() => {
+    envScene.style.opacity = '0';
+    envScene.style.pointerEvents = 'none';
+    setTimeout(() => {
+      envScene.style.display = 'none';
+      letterScene.style.display = 'block';
+      burstEl.classList.remove('active');
+    }, 400);
+  }, 900);
+});
+</script>
+</body>
+</html>
